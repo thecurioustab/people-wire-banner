@@ -1,0 +1,315 @@
+/* Rig: hook → string → swing (pivots at the clip) → wrap (perspective) → card (3D) */
+.hang {
+  position: absolute;
+  top: 0;
+  width: var(--card-w);
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform;
+}
+.string { width: 1px; margin: 0 auto; background: var(--color-string); }
+.swing { transform-origin: 50% 0; will-change: transform; }
+.clip {
+  position: relative;
+  z-index: 2;
+  width: var(--clip-w);
+  height: var(--clip-h);
+  margin: 0 auto -4px;
+  border-radius: 7px 7px 2px 2px;
+  background: var(--clip-metal);
+  box-shadow: var(--shadow-clip);
+}
+.clip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #8d8d93;
+}
+
+.wrap { position: relative; perspective: var(--card-perspective); }
+
+/* The click target sits under the card; the card ignores pointer events except its links */
+.hit {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--card-radius);
+  cursor: pointer;
+}
+.hit:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 6px; }
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: var(--card-w);
+  aspect-ratio: var(--card-ratio);
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-pad);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ---------- Front: glass on paper ----------
+   On a light canvas, glass is a clear frosted pane: a white wash that fades diagonally,
+   a bright hairline, a faint outer ring so the edge reads on white, and a soft shadow. */
+.front {
+  --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.78) 0%, rgb(255 255 255 / 0.42) 55%, rgb(255 255 255 / 0.3) 100%);
+  --glass-blur: 14px;
+  --glass-border: rgb(255 255 255 / 0.95);
+  --glass-radius: var(--card-radius);
+  --glass-ink: var(--color-ink);
+  --glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.5),
+    0 0 0 0.5px rgb(15 15 30 / 0.09),
+    0 2px 4px rgb(15 15 30 / 0.04),
+    0 18px 36px -16px rgb(20 20 40 / 0.26);
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+.wrap:hover .front {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.5),
+    0 0 0 0.5px rgb(15 15 30 / 0.1),
+    0 4px 8px rgb(15 15 30 / 0.05),
+    0 34px 56px -24px rgb(20 20 40 / 0.32);
+}
+
+/* glass glare: a soft diagonal light streak that follows the cursor */
+.glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--holo-angle, 115deg), transparent 30%, rgb(255 255 255 / 0.7) 47%, transparent 62%);
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+/* hover shimmer: a faint holographic tint over the glass */
+.shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--holo-foil);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.wrap:hover .glare { opacity: 0.9; }
+.wrap:hover .shimmer { opacity: 0.55; }
+
+.meta { display: flex; justify-content: space-between; align-items: center; }
+
+.well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-top: var(--space-2);
+  aspect-ratio: 1 / 0.92;
+  overflow: hidden;
+  border-radius: var(--card-tile-radius);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(238 238 243 / 0.55));
+  box-shadow: inset 0 0 0 1px rgb(15 15 30 / 0.05);
+}
+/* portraits are transparent cut-outs: anchor them to the well's bottom edge, with a soft contact shadow */
+.well img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 6px 10px rgb(20 20 40 / 0.16));
+}
+.initials {
+  font-size: calc(var(--card-w) * 0.2);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-subtle);
+}
+
+.name {
+  margin-top: var(--space-3);
+  font-size: var(--type-name-size);
+  line-height: var(--type-name-lh);
+  letter-spacing: var(--type-name-track);
+  font-weight: var(--type-name-weight);
+}
+.role {
+  margin-top: 2px;
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-lh);
+  color: var(--color-ink-muted);
+}
+.rule { height: 1px; margin: auto 0 var(--space-3); background: var(--color-line); }
+.actions { display: flex; justify-content: space-between; align-items: center; }
+.view { color: var(--color-ink); text-decoration: none; pointer-events: auto; }
+.view:hover { text-decoration: underline; }
+.go {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-action);
+  color: var(--color-action-ink);
+  font-size: 11px;
+}
+
+/* ---------- Back: mesh-gradient profile ----------
+   Each person's palette (--m0 deep, --m1 mid, --m2 light, --m3 accent) is layered as soft
+   radial blobs; a blurred copy drifts slowly underneath for the liquid "swirl". White ink. */
+.back {
+  transform: rotateY(180deg);
+  justify-content: flex-end;
+  gap: calc(var(--card-w) * 0.055);
+  padding: calc(var(--card-w) * 0.07);
+  color: #fff;
+  background-color: var(--m1);
+  isolation: isolate;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 18px 36px -16px rgb(20 20 40 / 0.35);
+}
+.mesh,
+.mesh::before {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+}
+.mesh {
+  background:
+    radial-gradient(38% 30% at 28% 22%, var(--m2) 0%, transparent 70%),
+    radial-gradient(45% 40% at 82% 18%, var(--m0) 0%, transparent 72%),
+    radial-gradient(40% 34% at 70% 58%, var(--m2) 0%, transparent 70%),
+    radial-gradient(50% 40% at 18% 72%, var(--m0) 0%, transparent 70%),
+    radial-gradient(55% 45% at 80% 92%, var(--m3) 0%, transparent 72%),
+    var(--m1);
+  filter: blur(10px) saturate(1.15);
+  animation: mesh-drift 14s ease-in-out infinite alternate;
+}
+/* swirl: a rotated band of the light tone, heavily blurred */
+.mesh::before {
+  content: "";
+  inset: 15%;
+  background: conic-gradient(from 200deg at 55% 45%, transparent 0 15%, var(--m2) 25%, transparent 40%, var(--m3) 62%, transparent 78%);
+  opacity: 0.55;
+  filter: blur(18px);
+  mix-blend-mode: soft-light;
+}
+/* readability: darken the lower half where the text sits */
+.back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.16) 100%);
+  pointer-events: none;
+}
+@keyframes mesh-drift {
+  from { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
+  to   { transform: translate3d(3%, 3%, 0) rotate(8deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) { .mesh { animation: none; } }
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: calc(var(--card-w) * 0.3);
+  aspect-ratio: 1;
+  margin-bottom: auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.35), 0 8px 18px -6px rgb(0 0 0 / 0.35);
+}
+.avatar img { width: 112%; height: 112%; margin-top: 12%; object-fit: cover; object-position: 50% 0; }
+.avatar span { font: 600 calc(var(--card-w) * 0.08) / 1 var(--font-sans); color: var(--m0); }
+
+.who { display: flex; align-items: center; gap: 6px; }
+.ident { flex: 1; min-width: 0; }
+.backName {
+  font-size: calc(var(--card-w) * 0.066);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-wrap: balance;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.18);
+}
+.handle { margin-top: 1px; font-size: calc(var(--card-w) * 0.05); opacity: 0.85; }
+/* lighter backs: a soft shadow keeps white text legible */
+.who, .stats { text-shadow: 0 1px 6px rgb(0 0 0 / 0.22); }
+.touch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 2px 0 0;
+}
+.stats div { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; }
+.stats dd {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: calc(var(--card-w) * 0.07);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.stats dd svg { font-size: 0.8em; }
+.stats dt { font-size: calc(var(--card-w) * 0.046); opacity: 0.85; }
+
+.touch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--card-w) * 0.16);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: calc(var(--card-w) * 0.058);
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.4);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.touch:hover { transform: translateY(-1px); }
+.touchGo {
+  position: absolute;
+  left: calc(var(--card-w) * 0.022);
+  display: grid;
+  place-items: center;
+  width: calc(var(--card-w) * 0.12);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-action); /* black circle, white "in" */
+  color: #fff;
+  font-size: calc(var(--card-w) * 0.056);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.touch:hover .touchGo { transform: translateX(2px); }
+
+/* only the visible face's controls take clicks (the card itself ignores the pointer) */
+.wrap[data-flipped="true"] .touch { pointer-events: auto; }
+.wrap[data-flipped="true"] .view { pointer-events: none; }

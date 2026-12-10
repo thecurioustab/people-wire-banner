@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Glass material (glassmorphism)
+   Four ingredients, nothing else:
+   1. translucent white fill     rgba(255,255,255,.20)
+   2. backdrop blur              blur(12px)
+   3. hairline light border      1px rgba(255,255,255,.35)
+   4. soft shadow                0 4px 30px rgba(0,0,0,.10)
+   Glass only reads over a vivid, colourful backdrop: put colour behind it.
+   ========================================================================== */
+
+:root {
+  --glass-fill: rgba(255, 255, 255, 0.2);
+  --glass-fill-strong: rgba(255, 255, 255, 0.25);   /* buttons / controls on glass */
+  --glass-blur: 12px;
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-border-strong: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  --glass-shadow-hover: 0 10px 40px rgba(0, 0, 0, 0.16);
+  --glass-ink: #ffffff;
+  --glass-ink-muted: rgba(255, 255, 255, 0.9);
+  --glass-radius: 16px;
+}
+
+.glass {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-ink);
+  font: inherit;
+}
+
+/* Shapes */
+.glass--pill   { --glass-radius: 999px; }
+.glass--circle { --glass-radius: 50%; aspect-ratio: 1; display: grid; place-items: center; }
+
+/* Controls sitting on glass (the "Explore" button) */
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--glass-fill-strong);
+  border: 1px solid var(--glass-border-strong);
+  color: var(--glass-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.glass-btn:hover { background: rgba(255, 255, 255, 0.35); }
+.glass-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Interactive glass surfaces */
+.glass--interactive { cursor: pointer; transition: box-shadow 200ms ease, transform 200ms ease; }
+.glass--interactive:hover { box-shadow: var(--glass-shadow-hover); transform: translateY(-1px); }
+.glass--interactive:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Browsers with no backdrop-filter: a denser fill keeps text readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(255, 255, 255, 0.35); }
+}

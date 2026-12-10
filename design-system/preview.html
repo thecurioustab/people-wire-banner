@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>People Wire Banner — Design System</title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="glass.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-canvas); -webkit-font-smoothing: antialiased; }
+  .micro { font-size: var(--type-micro-size); line-height: var(--type-micro-lh); letter-spacing: var(--type-micro-track); font-weight: var(--type-micro-weight); text-transform: uppercase; color: var(--color-ink-subtle); }
+  .mono { font-family: var(--font-mono); letter-spacing: .04em; text-transform: none; }
+  .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--color-status); margin-right: 6px; vertical-align: middle; }
+
+  /* ---------- Hero (live sample) ---------- */
+  .stage { position: relative; max-width: var(--stage-max); margin: 0 auto; padding: var(--stage-pad-y) var(--stage-pad-x) var(--space-6);
+    background: var(--canvas-image, linear-gradient(180deg, var(--color-canvas) 62%, var(--color-canvas-floor) 100%)); overflow: hidden;
+    color: var(--color-ink); text-shadow: var(--text-shadow, none); transition: background 400ms; }
+  .themebar { max-width: var(--stage-max); margin: 0 auto; padding: var(--space-3) var(--stage-pad-x); display: flex; gap: var(--space-2); align-items: center; font-size: 12px; color: var(--color-ink-muted); }
+  .themebar button { font: inherit; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); }
+  .themebar button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-surface); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); flex-wrap: wrap; }
+  .display { font-size: var(--type-display-size); line-height: var(--type-display-lh); letter-spacing: var(--type-display-track); font-weight: var(--type-display-weight); margin-top: var(--space-4); }
+  .display em { font-style: normal; color: var(--color-accent); }
+  .intro { max-width: 220px; font-size: var(--type-body-size); line-height: var(--type-body-lh); color: var(--color-ink-muted); }
+  .intro .micro { display: block; margin-top: var(--space-3); }
+
+  .rig { position: relative; height: calc(var(--card-w) / var(--card-ratio) + var(--string-long) + 60px); margin-top: var(--space-8); }
+  .rail { overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--stage-pad-x)); padding: 0 var(--stage-pad-x); scrollbar-width: none; }
+  .rail .hang { scroll-snap-align: center; }
+  @media (max-width: 1023px) { .rig { min-width: 960px; } }
+  .wire { position: absolute; inset: 0 0 auto 0; width: 100%; height: 40px; overflow: visible; }
+  .wire path { fill: none; stroke: var(--color-wire); stroke-width: 1.25; }
+  .wire circle { fill: var(--color-canvas); stroke: var(--color-wire); stroke-width: 1.25; }
+
+  .hang { position: absolute; top: 0; width: var(--card-w); transform: translateX(-50%); perspective: var(--card-perspective); }
+  .string { width: 1px; margin: 0 auto; background: var(--color-string); }
+  .pend { transform-origin: 50% 0; animation: sway var(--sway-period) var(--ease-in-out) infinite alternate; transform-style: preserve-3d; }
+  @keyframes sway { from { transform: rotateZ(calc(var(--rest) - var(--sway-amp))); } to { transform: rotateZ(calc(var(--rest) + var(--sway-amp))); } }
+  .clip { width: var(--clip-w); height: var(--clip-h); margin: 0 auto -4px; position: relative; z-index: 2; background: var(--clip-metal); border-radius: 7px 7px 2px 2px; box-shadow: var(--shadow-clip); }
+  .clip::after { content: ""; position: absolute; left: 50%; top: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #8d8d93; }
+
+  .card { all: unset; display: block; cursor: pointer; width: var(--card-w); aspect-ratio: var(--card-ratio); position: relative; transform-style: preserve-3d;
+    transition: transform var(--dur-slow) cubic-bezier(.34,1.4,.5,1); border-radius: var(--card-radius); }
+  .card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .face { position: absolute; inset: 0; border-radius: var(--card-radius); padding: var(--card-pad); backface-visibility: hidden; display: flex; flex-direction: column; transition: box-shadow var(--dur-base) var(--ease-out); overflow: hidden; }
+  .face:not(.glass) { box-shadow: var(--shadow-card); }
+  .card:hover .face:not(.glass) { box-shadow: var(--shadow-card-lift); }
+  .card:hover .face.glass { box-shadow: var(--glass-shadow-hover); }
+  [data-theme="glass"] .go { border: 1px solid var(--glass-border-strong); }
+  .back { text-shadow: none; }
+  .front:not(.glass) { background: linear-gradient(180deg, var(--color-surface), var(--color-surface-2)); border: 1px solid var(--color-line); }
+  .back { background: var(--holo-foil); transform: rotateY(180deg); color: rgba(11,11,12,.85); }
+  .card[aria-pressed="true"] { --flip: 180deg; }
+  .sheen { position: absolute; inset: 0; background: var(--holo-foil); mix-blend-mode: color-dodge; opacity: 0; transition: opacity var(--dur-base) var(--ease-out); pointer-events: none; }
+  .card:hover .sheen, .card:focus-visible .sheen { opacity: var(--sheen-opacity, .55); }
+  [data-theme="glass"] { --sheen-opacity: .28; }
+
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  /* Portrait: placeholder character in a rounded well */
+  .tile { position: relative; margin-top: var(--space-2); border-radius: var(--card-tile-radius); aspect-ratio: 1 / .92; overflow: hidden; background: var(--portrait-well); text-shadow: none; }
+  .tile svg { position: absolute; left: 50%; bottom: 0; width: 82%; translate: -50% 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .22)); }
+  .name { margin-top: var(--space-3); font-size: var(--type-name-size); line-height: var(--type-name-lh); letter-spacing: var(--type-name-track); font-weight: var(--type-name-weight); }
+  .role { font-size: var(--type-meta-size); line-height: var(--type-meta-lh); color: var(--color-ink-muted); margin-top: 2px; }
+  .rule { height: 1px; background: var(--color-line); margin: auto 0 var(--space-3); }
+  .go { width: 22px; height: 22px; border-radius: 50%; background: var(--color-action); color: var(--color-action-ink); text-shadow: none; display: grid; place-items: center; font-size: 11px; }
+  .back .chip { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-3); }
+  .back .chip i { width: 28px; height: 28px; border-radius: 8px; display: block; }
+  .back p { font-size: 11.5px; line-height: 1.45; margin-top: var(--space-3); }
+  .back ul { list-style: none; padding: 0; font-size: 11.5px; margin-top: var(--space-2); }
+  .back li { padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,.06); }
+  .back .micro { color: rgba(11,11,12,.5); }
+  .qr { width: 44px; height: 44px; background:
+    conic-gradient(#111 25%, transparent 0 50%, #111 0 75%, transparent 0) 0 0/8px 8px, #fff; border: 3px solid #fff; border-radius: 3px; }
+  .foot { display: flex; justify-content: space-between; margin-top: var(--space-4); }
+
+  /* ---------- Specimen ---------- */
+  .spec { max-width: var(--stage-max); margin: 0 auto; padding: var(--space-8) var(--stage-pad-x); display: grid; gap: var(--space-8); }
+  .spec h2 { font-size: 13px; font-weight: 500; letter-spacing: -.005em; padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-line); margin-bottom: var(--space-5); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); }
+  .sw div { height: 64px; border-radius: var(--radius-md); border: 1px solid var(--color-line); }
+  .sw b { display: block; font-size: 12px; font-weight: 500; margin-top: var(--space-2); }
+  .sw span { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-muted); }
+  .types > div { display: grid; grid-template-columns: 140px 1fr; align-items: baseline; gap: var(--space-5); padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); }
+  .types code { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-muted); }
+  .spaces { display: flex; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; }
+  .spaces div { background: var(--color-accent); opacity: .8; border-radius: 2px; }
+  .spaces figure { text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--color-ink-muted); display: grid; gap: 6px; justify-items: center; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .pend { animation: none; transform: rotateZ(var(--rest)); } }
+</style>
+</head>
+<body>
+
+<div class="themebar" role="group" aria-label="Banner theme">Theme
+  <button id="tPaper" aria-pressed="false">Paper</button>
+  <button id="tGlass" aria-pressed="true">Glass</button>
+</div>
+<section class="stage" id="stage" data-theme="glass" aria-labelledby="hl">
+  <div class="head">
+    <div>
+      <span class="micro"><span class="dot"></span>Our studio · The people</span>
+      <h1 class="display" id="hl">Meet the people<br><em>behind the work.</em></h1>
+    </div>
+    <div class="intro">Different minds, shared curiosity. A small team making thoughtful things together.
+      <span class="micro"><span class="dot"></span>04 people, one team</span></div>
+  </div>
+
+  <div class="rail"><div class="rig" id="rig">
+    <svg class="wire" aria-hidden="true"><path id="wirePath"/><circle id="w0" r="3"/><circle id="w1" r="3"/></svg>
+  </div></div>
+
+  <div class="foot"><span class="micro">The people make the work.</span><span class="micro">Hover to shimmer · Click / tap to flip</span></div>
+</section>
+
+<main class="spec">
+  <section><h2>Color</h2><div class="swatches" id="swatches"></div></section>
+  <section><h2>Typography</h2>
+    <div class="types">
+      <div><code>Display · 60/1.02 · 500</code><div class="display" style="margin:0">Meet the people <em>behind.</em></div></div>
+      <div><code>Name · 19/1.15 · 500</code><div class="name" style="margin:0">Maya Bennett</div></div>
+      <div><code>Body · 13/1.5 · 400</code><div class="intro" style="max-width:420px">Different minds, shared curiosity. A small team making thoughtful things together.</div></div>
+      <div><code>Meta · 11.5/1.3</code><div class="role">Creative Director</div></div>
+      <div><code>Micro · 9.5 · +0.14em</code><div class="micro">View profile · People · Studio</div></div>
+      <div><code>Mono · Geist Mono</code><div class="micro mono">#01 · #02 · #03</div></div>
+    </div>
+  </section>
+  <section><h2>Spacing · 4pt</h2><div class="spaces" id="spaces"></div></section>
+</main>
+
+<script>
+const people = [
+  { id:"#01", name:"Maya Bennett", role:"Creative Director", tile:"--tile-rose",  hair:"#8e2bc4", skin:"#eab38c", shirt:"#9b3fd6", style:"bun" },
+  { id:"#02", name:"Leo Carter",   role:"Motion Designer",   tile:"--tile-lilac", hair:"#b5581f", skin:"#f0b08a", shirt:"#4b3f8f", style:"quiff", glasses:true },
+  { id:"#03", name:"Noah Williams",role:"Product Designer",  tile:"--tile-ochre", hair:"#1a1414", skin:"#8a5a3c", shirt:"#2f5f6b", style:"curly" },
+  { id:"#04", name:"Amina Yusuf",  role:"Brand Designer",    tile:"--tile-mist",  hair:"#1c1616", skin:"#e9a684", shirt:"#c76a4b", style:"bob" },
+];
+const rig = [ {drop:"--string-short", rest:-2.5}, {drop:"--string-long", rest:1.5}, {drop:"--string-mid", rest:-1}, {drop:"--string-long", rest:2} ];
+/* Placeholder 3D-style avatar (clay shading via radial gradients). Swap for real renders:
+   transparent PNG, character shoulders-up, head top ~12% from the image top. */
+const shade = (hex, amt) => { const n = parseInt(hex.slice(1), 16); const f = c => Math.max(0, Math.min(255, Math.round(c + (amt > 0 ? (255 - c) * amt : c * amt))));
+  return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, "0")).join(""); };
+const hairShapes = {
+  quiff: `<path d="M50 96C42 46 84 20 126 28c34 7 40 36 30 62-8-20-30-30-54-28-24 2-42 14-52 34z"/><path d="M96 30c18-12 48-8 60 10-18-4-38-2-52 6z" opacity=".6"/>`,
+  bob:   `<path d="M46 132C34 70 62 34 100 34s66 36 54 98l-14 2c4-38-8-62-40-66-32 4-44 28-40 66z"/>`,
+  curly: [[60,62,16],[76,46,17],[96,38,18],[116,40,18],[134,50,17],[146,68,15],[54,82,13],[148,88,12],[86,54,14],[110,52,14]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join(""),
+  bun:   `<path d="M48 118C36 66 64 36 100 36s64 30 52 82c-6-30-24-48-52-50-28 2-46 20-52 50z"/><circle cx="100" cy="22" r="20"/>`,
+};
+const avatar = (p, i) => {
+  const id = "av" + i, sk = p.skin, hr = p.hair, sh = p.shirt;
+  return `<svg viewBox="0 0 200 220" aria-hidden="true">
+  <defs>
+    <radialGradient id="${id}s" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="${shade(sk,.28)}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk,-.28)}"/></radialGradient>
+    <radialGradient id="${id}h" cx=".35" cy=".25" r=".8"><stop offset="0" stop-color="${shade(hr,.35)}"/><stop offset=".6" stop-color="${hr}"/><stop offset="1" stop-color="${shade(hr,-.35)}"/></radialGradient>
+    <radialGradient id="${id}b" cx=".4" cy=".2" r=".9"><stop offset="0" stop-color="${shade(sh,.25)}"/><stop offset=".6" stop-color="${sh}"/><stop offset="1" stop-color="${shade(sh,-.3)}"/></radialGradient>
+    <linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(sk,-.35)}"/><stop offset="1" stop-color="${shade(sk,-.12)}"/></linearGradient>
+  </defs>
+  <path d="M14 220c4-46 40-70 86-70s82 24 86 70z" fill="url(#${id}b)"/>
+  <path d="M74 166c8 10 44 10 52 0" fill="none" stroke="${shade(sh,-.35)}" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <path d="M82 118h36v42c-10 8-26 8-36 0z" fill="url(#${id}n)"/>
+  <g fill="url(#${id}h)">${p.style === "bob" || p.style === "bun" ? hairShapes[p.style] : ""}</g>
+  <ellipse cx="54" cy="100" rx="10" ry="14" fill="${shade(sk,-.08)}"/><ellipse cx="146" cy="100" rx="10" ry="14" fill="${shade(sk,-.08)}"/>
+  <ellipse cx="100" cy="92" rx="46" ry="52" fill="url(#${id}s)"/>
+  <g fill="url(#${id}h)">${p.style === "bob" || p.style === "bun" ? `<path d="M56 86c6-30 24-44 44-46 22 2 40 16 46 46-14-18-30-24-46-24s-32 6-44 24z"/>` : hairShapes[p.style]}</g>
+  <ellipse cx="78" cy="112" rx="9" ry="5" fill="#ff6b7a" opacity=".18"/><ellipse cx="124" cy="112" rx="9" ry="5" fill="#ff6b7a" opacity=".18"/>
+  <path d="M76 82q8-5 16 0M110 82q8-5 16 0" fill="none" stroke="${shade(hr,-.1)}" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="84" cy="96" r="5" fill="#241a15"/><circle cx="118" cy="96" r="5" fill="#241a15"/>
+  <circle cx="85.6" cy="94.4" r="1.6" fill="#fff"/><circle cx="119.6" cy="94.4" r="1.6" fill="#fff"/>
+  <ellipse cx="104" cy="108" rx="8" ry="9" fill="${shade(sk,-.06)}"/><ellipse cx="101.5" cy="105" rx="3" ry="3.5" fill="#fff" opacity=".35"/>
+  <path d="M90 124q12 9 24-1" fill="none" stroke="${shade(sk,-.5)}" stroke-width="3.2" stroke-linecap="round"/>
+  ${p.glasses ? `<g fill="rgb(255 255 255 / .12)" stroke="#16161a" stroke-width="4.5"><circle cx="83" cy="96" r="15"/><circle cx="119" cy="96" r="15"/></g><path d="M98 95q3-3 6 0M68 94l-14-4M134 94l14-4" fill="none" stroke="#16161a" stroke-width="4" stroke-linecap="round"/>` : ""}
+</svg>`; };
+
+const el = document.getElementById("rig");
+const css = getComputedStyle(document.documentElement);
+people.forEach((p, i) => {
+  const r = rig[i % rig.length];
+  const h = document.createElement("div");
+  h.className = "hang";
+  h.innerHTML = `
+    <div class="string" style="height:var(${r.drop})"></div>
+    <div class="pend" style="--rest:${r.rest}deg; animation-duration:${(4.6 + Math.random()*1.6).toFixed(2)}s; animation-delay:-${(Math.random()*4).toFixed(2)}s">
+      <div class="clip"></div>
+      <button class="card" aria-pressed="false" aria-label="${p.name}, ${p.role}. Show profile">
+        <div class="face front">
+          <div class="row"><span class="micro">People · Studio</span><span class="micro mono">${p.id}</span></div>
+          <div class="tile" style="--disc:var(${p.tile})">${avatar(p, i)}</div>
+          <div class="name">${p.name}</div><div class="role">${p.role}</div>
+          <div class="rule"></div>
+          <div class="row"><span class="micro" style="color:var(--color-ink)">View profile</span><span class="go">↗</span></div>
+          <div class="sheen"></div>
+        </div>
+        <div class="face back" aria-hidden="true">
+          <span class="micro">Profile · ${p.id.slice(1)}</span>
+          <div class="chip"><i style="background:var(${p.tile})"></i><div><div style="font-size:13px;font-weight:500">${p.name}</div><div class="role" style="color:inherit;opacity:.6">${p.role}</div></div></div>
+          <p>Making everyday interactions feel a little more alive.</p>
+          <span class="micro" style="margin-top:12px">Selected projects</span>
+          <ul><li>Motion / Glid</li><li>Launch / Loop</li></ul>
+          <div class="row" style="margin-top:auto;align-items:flex-end"><div><span class="micro">Let's connect</span><div style="font-size:11px;margin-top:4px">hello@studio.co</div></div><div class="qr"></div></div>
+        </div>
+      </button>
+    </div>`;
+  el.appendChild(h);
+});
+
+const hangs = [...el.querySelectorAll(".hang")];
+function layout() {
+  const w = el.clientWidth, inset = w * 0.09, span = w - inset * 2, sag = parseFloat(css.getPropertyValue("--wire-sag"));
+  document.getElementById("wirePath").setAttribute("d", `M${inset} 6 Q${w/2} ${6 + sag*2} ${w-inset} 6`);
+  ["w0","w1"].forEach((id,k)=>{ const c=document.getElementById(id); c.setAttribute("cx", k? w-inset : inset); c.setAttribute("cy", 6); });
+  hangs.forEach((h, i) => {
+    const x = inset + (i + .5) * span / hangs.length, t = (x - inset) / span;
+    const y = 6 + 2 * t * (1 - t) * sag * 2; // point on the quadratic
+    h.style.left = x + "px"; h.style.top = y + "px";
+  });
+}
+layout(); addEventListener("resize", layout);
+
+// hover tilt + shimmer angle + flip
+el.querySelectorAll(".card").forEach(card => {
+  let tx = 0, ty = 0;
+  const apply = () => card.style.transform = `rotateY(calc(var(--flip, 0deg) + ${tx}deg)) rotateX(${ty}deg) translateZ(${tx||ty ? 24 : 0}px)`;
+  card.addEventListener("pointermove", e => {
+    const b = card.getBoundingClientRect(), px = (e.clientX - b.left) / b.width - .5, py = (e.clientY - b.top) / b.height - .5;
+    tx = px * 36 * (card.getAttribute("aria-pressed") === "true" ? -1 : 1); ty = -py * 16;
+    card.style.setProperty("--holo-angle", (115 + px * 90) + "deg"); apply();
+  });
+  card.addEventListener("pointerleave", () => { tx = ty = 0; apply(); });
+  card.addEventListener("click", () => {
+    const on = card.getAttribute("aria-pressed") !== "true";
+    card.setAttribute("aria-pressed", on); card.querySelector(".back").setAttribute("aria-hidden", !on); apply();
+  });
+});
+
+// theme: glass fronts
+const fronts = [...el.querySelectorAll(".front")];
+function setTheme(t) {
+  stage.dataset.theme = t;
+  tPaper.ariaPressed = String(t === "paper"); tGlass.ariaPressed = String(t === "glass");
+  fronts.forEach(f => { f.classList.toggle("glass", t === "glass"); f.classList.toggle("glass--panel", t === "glass"); });
+  document.getElementById("wirePath") && layout();
+}
+tPaper.onclick = () => setTheme("paper");
+tGlass.onclick = () => setTheme("glass");
+setTheme("glass");
+
+// specimen
+const sw = [["Canvas","--color-canvas"],["Floor","--color-canvas-floor"],["Surface","--color-surface"],["Ink","--color-ink"],["Ink muted","--color-ink-muted"],["Ink subtle","--color-ink-subtle"],["Accent","--color-accent"],["Status","--color-status"],["Action","--color-action"],["Wire","--color-wire"],["Disc rose","--tile-rose"],["Disc lilac","--tile-lilac"],["Disc ochre","--tile-ochre"],["Disc sage","--tile-mist"],["Portrait well","--portrait-well"],["Holo foil","--holo-foil"]];
+document.getElementById("swatches").innerHTML = sw.map(([n,v]) => `<div class="sw"><div style="background:var(${v})"></div><b>${n}</b><span>${v.startsWith("--holo") ? "gradient" : css.getPropertyValue(v).trim()}</span></div>`).join("");
+document.getElementById("spaces").innerHTML = [1,2,3,4,5,6,7,8,9].map(i => { const v = css.getPropertyValue("--space-"+i).trim(); return `<figure><div style="width:${v};height:${v}"></div>${v}</figure>`; }).join("");
+</script>
+</body>
+</html>

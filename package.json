@@ -1,0 +1,25 @@
+{
+  "name": "people-wire-banner",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A drop-in \"meet the team\" section for React landing pages: glass ID badges on a swaying wire that blow in the cursor's wind and flip to a profile.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.6.0",
+    "vite": "^7.0.0"
+  },
+  "license": "MIT"
+}
